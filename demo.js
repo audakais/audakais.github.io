@@ -52,11 +52,28 @@
         <p class="muted">Findings from the thesis for this cohort</p>
       </header>
       <dl class="cohort__stats">${stats.map(([v, k], i) => `<div class="rv" style="--k:${i + 1}"><dt>${k}</dt><dd data-v="${v}">${v}</dd></div>`).join("")}</dl>
+      ${c.pop ? `
+      <div class="who rv" style="--k:5">
+        <h3>Who the patients are <span>${c.pop.n.toLocaleString("en-US")} tumour samples · TCGA</span></h3>
+        <div class="who__row">
+          <div class="who__age"><b data-v="${c.pop.age[0].toFixed(0)}">${c.pop.age[0].toFixed(0)}</b><span>median age<br>SD ${c.pop.age[1]} years</span></div>
+          <div class="who__bars">
+            <div class="who__bar"><span class="who__lab">Sex</span>
+              <span class="bar">${[["Women", c.pop.female], ["Men", +(100 - c.pop.female).toFixed(1)]].filter(([, v]) => v > 0).map(([l, v], i) => `<i class="s${i}" style="--w:${v}%" title="${l} ${v}%"></i>`).join("")}</span>
+              <span class="who__key">${c.pop.female > 0 ? `<em class="s0"></em>Women ${c.pop.female}%` : ""} ${c.pop.female < 100 ? `<em class="s1"></em>Men ${(100 - c.pop.female).toFixed(1)}%` : ""}</span></div>
+            <div class="who__bar"><span class="who__lab">Race</span>
+              <span class="bar">${c.pop.race.filter(([, v]) => v > 0).map(([l, v], i) => `<i class="r${i}" style="--w:${v}%" title="${l} ${v}%"></i>`).join("")}</span>
+              <span class="who__key">${c.pop.race.map(([l, v], i) => `<em class="r${i}"></em>${l} ${v}%`).join(" ")}</span></div>
+          </div>
+        </div>
+        <p>${c.who}</p>
+        <p class="who__note">TCGA is a convenience sample: these figures describe who was enrolled in each study, not who gets the disease.</p>
+      </div>` : ""}
       <div class="cohort__grid">
-        <div class="rv" style="--k:5"><h3>What you see</h3><p>${c.see}</p></div>
-        <div class="rv" style="--k:6"><h3>Why</h3><p>${c.why}</p></div>
-        <div class="rv" style="--k:7"><h3>What it means</h3><p>${c.means}</p></div>
-        <div class="rv" style="--k:8"><h3>Limits</h3><p>${c.limits}</p></div>
+        <div class="rv" style="--k:6"><h3>What you see</h3><p>${c.see}</p></div>
+        <div class="rv" style="--k:7"><h3>Why</h3><p>${c.why}</p></div>
+        <div class="rv" style="--k:8"><h3>What it means</h3><p>${c.means}</p></div>
+        <div class="rv" style="--k:9"><h3>Limits</h3><p>${c.limits}</p></div>
       </div>`;
     box.classList.remove("in");
     played = false;
@@ -82,7 +99,7 @@
     played = true;
     const box = $("cohort");
     box.classList.add("in");
-    if (!still) box.querySelectorAll("dd[data-v]").forEach((el, i) => setTimeout(() => countUp(el), 150 + i * 90));
+    if (!still) box.querySelectorAll("[data-v]").forEach((el, i) => setTimeout(() => countUp(el), 150 + i * 90));
   }
   new IntersectionObserver((es) => {
     visible = es[0].isIntersecting;

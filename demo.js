@@ -31,7 +31,40 @@
     return pool[seen[t]];
   }
 
+  const C = window.COHORTS || {};
+  let shown = null;
+  function cohort(t) {
+    const c = C[t];
+    if (!c || shown === t) return;
+    shown = t;
+    const box = $("cohort");
+    const f2 = (x) => x.toFixed(3);
+    const stats = [
+      [`${Math.round((c.tree[0] / c.tree[1]) * 100)}%`, `recognised by this tree<br>(${c.tree[0]} of ${c.tree[1]})`],
+      [f2(c.rf), "F1 · Random Forest,<br>all 8 types"],
+      c.bin ? [f2(c.bin[0]), `F1 · tumour vs. normal<br>(AUC ${f2(c.bin[1])})`] : ["—", "tumour vs. normal<br>no normal tissue"],
+      c.cidx ? [f2(c.cidx), "C-index · survival<br>ranking (DeepHit)"] : ["—", "survival model<br>not run (&lt; 50 deaths)"],
+    ];
+    if (t === "OV") stats[3][1] = "survival model<br>not run for OV";
+    box.innerHTML = `
+      <header class="cohort__head">
+        <h2><span>${t}</span>${c.name}</h2>
+        <p class="muted">Findings from the thesis for this cohort</p>
+      </header>
+      <dl class="cohort__stats">${stats.map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <div class="cohort__grid">
+        <div><h3>What you see</h3><p>${c.see}</p></div>
+        <div><h3>Why</h3><p>${c.why}</p></div>
+        <div><h3>What it means</h3><p>${c.means}</p></div>
+        <div><h3>Limits</h3><p>${c.limits}</p></div>
+      </div>`;
+    box.classList.remove("in");
+    void box.offsetWidth;
+    box.classList.add("in");
+  }
+
   function show(s) {
+    cohort(s.true);
     timers.forEach(clearTimeout);
     timers = [];
     document.querySelectorAll("#pick button").forEach((b) => b.classList.toggle("on", b.dataset.t === s.true));

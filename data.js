@@ -27,7 +27,7 @@ window.PROJECTS = [
     ],
     github: "https://github.com/audakais/thesis",
     paper: "https://github.com/audakais/thesis/blob/main/Identification%20of%20Biomarkers%20from%20Gene%20Expression%20Data.pdf",
-    demo: "",
+    demo: "demo.html",
     description: "",
   },
 ];

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classify a tumour sample — Auda Kais</title>
+  <meta name="description" content="Interactive demo: the pan-cancer decision tree from my M.Sc. thesis classifying real held-out TCGA tumour samples.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="nav__name" href="./">Auda Kais</a>
+      <nav class="nav__links">
+        <a href="./#work">Work</a>
+        <a href="./#contact">Contact</a>
+        <a class="btn btn--sm" href="https://www.linkedin.com/in/auda-kais" target="_blank" rel="noopener">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap demo">
+    <a class="back" href="thesis.html">← Thesis</a>
+    <p class="eyebrow demo__eyebrow">Interactive · M.Sc. thesis</p>
+    <h1 class="demo__title">Classify a real tumour sample.</h1>
+    <p class="demo__lede">
+      Pick a cancer type. You get one of 48 real TCGA tumours, six per type, and the decision tree from the thesis
+      walks it from the root to a leaf, one gene at a time. Each sample is classified by the tree trained on the
+      other four folds, so the model has never seen that patient.
+    </p>
+
+    <div class="demo__pick" id="pick" role="group" aria-label="Cancer type"></div>
+
+    <section class="demo__run" aria-live="polite">
+      <div class="demo__path">
+        <div class="demo__head">
+          <span id="sample-id">—</span>
+          <span id="sample-meta" class="muted"></span>
+        </div>
+        <ol class="path" id="path"></ol>
+      </div>
+      <aside class="verdict" id="verdict"></aside>
+    </section>
+
+    <section class="demo__notes">
+      <div>
+        <h2>Why a single tree</h2>
+        <p>The thesis's best pan-cancer model is a Random Forest (accuracy 0.968), but it averages 250 trees, so there is
+        no single path to show. This is the interpretable model from the same chapter: one tree, 201 genes, 4,318 tumours,
+        out-of-fold accuracy <span id="acc"></span>. Every split you see is a rule you could check by hand.</p>
+      </div>
+      <div>
+        <h2>How to read it</h2>
+        <p>Each row is one split. The tick is the tree's threshold, the dot is this sample's expression in log<sub>2</sub>(TPM&nbsp;+&nbsp;1).
+        Above the threshold it goes right, otherwise left. The leaf shows the share of training tumours of each type
+        that ended in the same place. Errors are not hidden: some samples are misclassified, just as they were in the
+        thesis. The most frequent confusion is between LUAD and LUSC, the two lung cancers.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span>Auda Kais</span>
+    <span>Data: TCGA via GDC · <a href="https://github.com/audakais/thesis" target="_blank" rel="noopener">code ↗</a></span>
+  </footer>
+
+  <script src="demo-data.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

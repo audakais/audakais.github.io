@@ -27,10 +27,74 @@
     <div class="paper-bar">
       <a class="back" href="./#work">← All work</a>
       <span class="paper-bar__links">
+        <a href="demo.html">Try the model →</a>
         <a href="https://github.com/audakais/thesis/blob/main/Identification%20of%20Biomarkers%20from%20Gene%20Expression%20Data.pdf" target="_blank" rel="noopener">Full text (PDF) ↗</a>
         <a href="https://github.com/audakais/thesis" target="_blank" rel="noopener">Code ↗</a>
       </span>
     </div>
+
+    <section class="notes" aria-label="Project notes">
+      <p class="notes__lede">
+        A tumour's identity is written in which of its genes are switched on and off. This project reads RNA-sequencing
+        profiles of thousands of TCGA tumours across eight cancer types and asks which genes reliably separate tumour
+        from healthy tissue, and whether those same genes can tell one cancer from another. The result is a short,
+        ranked list of candidate biomarkers per cancer, cross-checked against known cancer genes, biological pathways
+        and patient survival, and a classifier that names the cancer type of 6,585 tumours with 96.8% accuracy.
+      </p>
+      <div class="notes__cta">
+        <a class="btn" href="demo.html">Try the model <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="#paper">Read the paper</a>
+      </div>
+
+      <div class="notes__grid">
+        <div>
+          <h2>What broke</h2>
+          <ol>
+            <li><b>The model called 98% of healthy lungs cancer.</b>
+              Trained on tumour vs. the "normal" tissue TCGA collects next to each tumour, the LUAD model flagged 97.9%
+              of healthy GTEx lung samples as tumour (PRAD: 96.2%, STAD: 63.1%). Z-score and quantile normalisation
+              didn't fix it, because the problem wasn't technical: tissue adjacent to a tumour is already altered
+              (field cancerization). Retraining against 17,382 GTEx samples from healthy donors brought false positives
+              to 0.0% for lung and prostate.</li>
+            <li><b>A perfect score was a warning, not a result.</b>
+              LUAD reached ROC-AUC 1.000. Before trusting it, I shuffled the labels 100 times and re-ran the whole
+              pipeline (feature selection, SMOTE, Random Forest) on each copy. Shuffled runs averaged AUC 0.496 and
+              none came close to the real one (p &lt; 0.01): the signal is biological, not memorised.</li>
+            <li><b>Prostate had too few healthy samples.</b>
+              51 normal vs. 500 tumour: 10 of the 51 healthy samples were misclassified and PRAD showed the largest
+              train–validation gap (0.079). Learning curves were still rising, which points to data scarcity rather
+              than a broken model. Small tree leaves were memorising the minority class; raising
+              <span class="mono">min_samples_leaf</span> from 50 to 100 lifted F1 from 0.757 to 0.791.</li>
+            <li><b>Survival triage didn't work.</b>
+              DeepHit ranks patients by risk reasonably well for BRCA and KIRC (C-index 0.717 and 0.716) and barely
+              better than chance for LUSC (0.539). Turning its predictions into Red / Yellow / Green buckets with fixed
+              1- and 5-year thresholds pushed almost everyone into Green, with near-zero recall for the high-risk class.
+              I kept the C-index as the primary metric and report the triage as a limitation.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Why these choices</h2>
+          <ol>
+            <li><b>Trees before deep learning.</b>
+              The output had to be genes a biologist can check, so the discovery models are Random Forests and single
+              Decision Trees, whose splits read as if-then rules. The neural network appears only for survival,
+              where ranking patients matters more than explaining each one.</li>
+            <li><b>Split by patient, select features inside the fold.</b>
+              Tumour and normal samples often come from the same person; a random split would put one patient on both
+              sides. Folds are grouped by patient barcode, and the top-500 genes are re-selected on each training fold,
+              so test samples never influence which genes the model sees.</li>
+            <li><b>SMOTE over class weights.</b>
+              Reweighting only makes minority errors cost more. SMOTE adds synthetic normal samples, giving the model
+              more normal-class boundaries to learn. It runs on training folds only; test folds are never resampled.</li>
+            <li><b>A real database, and its limit stated.</b>
+              Raw GDC data goes into a PostgreSQL schema and gene variance is computed in SQL. The 1,500-gene
+              pre-filter comes from the crosstab limit: a database constraint, not a biological choice, and the paper
+              says so.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="notes__end" id="paper">The paper</p>
+    </section>
 
     <article class="paper">
       <header class="paper__head">

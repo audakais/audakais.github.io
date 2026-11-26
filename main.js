@@ -62,7 +62,7 @@
       .map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`)
       .join("");
     const links = [
-      p.demo && ext(p.demo, "Live"),
+      p.demo && /^https?:/.test(p.demo) && ext(p.demo, "Live"),
       p.paper && ext(p.paper, "Paper"),
       p.github && ext(p.github, "Code"),
     ].filter(Boolean).join("");
@@ -77,7 +77,10 @@
           ${stats ? `<div class="card__stats">${stats}</div>` : ""}
           <p class="card__stack">${p.stack.map(esc).join(" · ")}</p>
           <div class="card__foot">
-            ${p.page ? `<a class="more" href="${esc(p.page)}">Read case study <span aria-hidden="true">→</span></a>` : ""}
+            <span class="card__go">
+              ${p.demo && !/^https?:/.test(p.demo) ? `<a class="more" href="${esc(p.demo)}">Try the model <span aria-hidden="true">→</span></a>` : ""}
+              ${p.page ? `<a class="more more--quiet" href="${esc(p.page)}">Read case study</a>` : ""}
+            </span>
             <span class="card__ext">${links}</span>
           </div>
         </div>

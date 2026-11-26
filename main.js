@@ -24,7 +24,7 @@
 
   // --- hero matrix: real out-of-fold counts from the thesis (Fig. 4.30) -----
   const M = window.MATRIX;
-  if (M) {
+  if (M && $("matrix")) {
     const n = M.labels.length;
     const read = $("matrix-read");
     const idle = M.idle;

@@ -47,21 +47,47 @@
     ];
     if (t === "OV") stats[3][1] = "survival model<br>not run for OV";
     box.innerHTML = `
-      <header class="cohort__head">
+      <header class="cohort__head rv" style="--k:0">
         <h2><span>${t}</span>${c.name}</h2>
         <p class="muted">Findings from the thesis for this cohort</p>
       </header>
-      <dl class="cohort__stats">${stats.map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <dl class="cohort__stats">${stats.map(([v, k], i) => `<div class="rv" style="--k:${i + 1}"><dt>${k}</dt><dd data-v="${v}">${v}</dd></div>`).join("")}</dl>
       <div class="cohort__grid">
-        <div><h3>What you see</h3><p>${c.see}</p></div>
-        <div><h3>Why</h3><p>${c.why}</p></div>
-        <div><h3>What it means</h3><p>${c.means}</p></div>
-        <div><h3>Limits</h3><p>${c.limits}</p></div>
+        <div class="rv" style="--k:5"><h3>What you see</h3><p>${c.see}</p></div>
+        <div class="rv" style="--k:6"><h3>Why</h3><p>${c.why}</p></div>
+        <div class="rv" style="--k:7"><h3>What it means</h3><p>${c.means}</p></div>
+        <div class="rv" style="--k:8"><h3>Limits</h3><p>${c.limits}</p></div>
       </div>`;
     box.classList.remove("in");
-    void box.offsetWidth;
-    box.classList.add("in");
+    played = false;
   }
+
+  // reveal the findings once the walk has finished and the panel is on screen
+  let played = false, walkDone = false, visible = false;
+  const countUp = (el) => {
+    const raw = el.dataset.v, target = parseFloat(raw);
+    if (isNaN(target)) return;
+    const pctSign = raw.endsWith("%"), dec = pctSign ? 0 : (raw.split(".")[1] || "").length;
+    const t0 = performance.now(), dur = 1100;
+    const step = (t) => {
+      const k = Math.min((t - t0) / dur, 1), x = target * (1 - Math.pow(1 - k, 4));
+      el.textContent = x.toFixed(dec) + (pctSign ? "%" : "");
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = (0).toFixed(dec) + (pctSign ? "%" : "");
+    requestAnimationFrame(step);
+  };
+  function play() {
+    if (played || !walkDone || !visible) return;
+    played = true;
+    const box = $("cohort");
+    box.classList.add("in");
+    if (!still) box.querySelectorAll("dd[data-v]").forEach((el, i) => setTimeout(() => countUp(el), 150 + i * 90));
+  }
+  new IntersectionObserver((es) => {
+    visible = es[0].isIntersecting;
+    play();
+  }, { threshold: 0.2 }).observe($("cohort"));
 
   function show(s) {
     cohort(s.true);
@@ -102,14 +128,18 @@
       ${ok ? "" : `<p class="verdict__note">${[s.true, s.pred].sort().join() === "LUAD,LUSC" ? "LUAD and LUSC are both non-small-cell lung cancers and share much of their expression profile; they are the tree's most frequent confusion (95 of 4,318 tumours)." : `Out-of-fold errors like this one are what keep the tree at ${D.meta.acc.toFixed(3)} accuracy.`}</p>`}`;
 
     const rows = document.querySelectorAll(".path__row");
+    walkDone = false;
     if (still) {
       rows.forEach((r) => r.classList.add("in"));
       v.classList.add("in");
+      walkDone = true;
+      play();
       return;
     }
     const step = Math.max(70, Math.min(140, 1500 / rows.length));
     rows.forEach((r, i) => timers.push(setTimeout(() => r.classList.add("in"), 80 + i * step)));
     timers.push(setTimeout(() => v.classList.add("in"), 200 + rows.length * step));
+    timers.push(setTimeout(() => { walkDone = true; play(); }, 450 + rows.length * step));
   }
 
   $("pick").addEventListener("click", (e) => {

@@ -58,8 +58,8 @@
       <div>
         <h2>How to read it</h2>
         <p>Each row is one split. The tick is the tree's threshold, the dot is this sample's expression in log<sub>2</sub>(TPM&nbsp;+&nbsp;1).
-        Above the threshold it goes right, otherwise left. The leaf shows the share of training tumours of each type
-        that ended in the same place. Errors are not hidden: some samples are misclassified, just as they were in the
+        Above the threshold it goes right, otherwise left. The leaf counts the training tumours of each type that followed
+        the same path; a leaf where they are all one type is common and is not a measure of confidence. Errors are not hidden: some samples are misclassified, just as they were in the
         thesis. The most frequent confusion is between LUAD and LUSC, the two lung cancers.</p>
       </div>
     </section>
@@ -70,8 +70,8 @@
     <span>Data: TCGA via GDC · <a href="https://github.com/audakais/thesis" target="_blank" rel="noopener">code ↗</a></span>
   </footer>
 
-  <script src="demo-data.js?v=4"></script>
-  <script src="demo-cohorts.js?v=4"></script>
-  <script src="demo.js?v=4"></script>
+  <script src="demo-data.js?v=5"></script>
+  <script src="demo-cohorts.js?v=5"></script>
+  <script src="demo.js?v=5"></script>
 </body>
 </html>

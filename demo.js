@@ -113,6 +113,21 @@
 
     const ok = s.true === s.pred;
     const leaf = Object.entries(s.leaf).sort((a, b) => b[1] - a[1]);
+    const nLeaf = leaf.reduce((a, [, n]) => a + n, 0);
+    const pure = leaf.length === 1;
+    const lung = [s.true, s.pred].sort().join() === "LUAD,LUSC";
+    let note;
+    if (pure) {
+      note = `All ${nLeaf} training tumours that followed this exact path were ${leaf[0][0]}. That is why the tree predicts ${s.pred}, but it is not a measure of certainty: the tree keeps splitting until its leaves are pure or reach the minimum of 5 tumours, so most leaves are pure.`;
+      if (!ok) note += ` This ${s.true} tumour still ended up there: a pure leaf can be confidently wrong on a new patient.`;
+    } else {
+      note = `A mixed leaf: with at least 5 tumours per leaf, the tree could not separate these types any further on this path.`;
+      if (leaf[0][0] !== s.pred) {
+        const nPred = s.leaf[s.pred] || 0;
+        note += ` The prediction is ${s.pred} even though ${leaf[0][0]} has ${leaf[0][1] === nPred ? "as many" : "more"} tumours here, because the tree was trained with balanced class weights: each tumour counts in inverse proportion to the size of its type, so rarer types weigh more.`;
+      }
+    }
+    if (!ok && lung) note += " LUAD and LUSC, the two non-small-cell lung cancers, are the tree's most frequent confusion.";
     const v = $("verdict");
     v.className = "verdict";
     v.innerHTML = `
@@ -121,11 +136,11 @@
       <p class="verdict__truth ${ok ? "is-ok" : "is-err"}">
         ${ok ? "Correct" : "Wrong"} · true type <b>${s.true}</b>
       </p>
-      <p class="verdict__k">Leaf composition</p>
+      <p class="verdict__k">Training tumours in this leaf · ${nLeaf}</p>
       <ul class="leaf">
-        ${leaf.map(([c, p]) => `<li><span>${c}</span><span class="leaf__bar"><i style="width:${p * 100}%"></i></span><span>${Math.round(p * 100)}%</span></li>`).join("")}
+        ${leaf.map(([c, n]) => `<li><span>${c}</span><span class="leaf__bar"><i style="width:${(n / nLeaf) * 100}%"></i></span><span>${n}</span></li>`).join("")}
       </ul>
-      ${ok ? "" : `<p class="verdict__note">${[s.true, s.pred].sort().join() === "LUAD,LUSC" ? "LUAD and LUSC are both non-small-cell lung cancers and share much of their expression profile; they are the tree's most frequent confusion (95 of 4,318 tumours)." : `Out-of-fold errors like this one are what keep the tree at ${D.meta.acc.toFixed(3)} accuracy.`}</p>`}`;
+      <p class="verdict__note">${note}</p>`;
 
     const rows = document.querySelectorAll(".path__row");
     walkDone = false;

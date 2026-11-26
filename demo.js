@@ -20,7 +20,7 @@
     `<button type="button" data-t="*" class="pick--rand"><b>Random</b><span>any type</span></button>`;
 
   const pct = (v) => `${Math.min(v / SCALE, 1) * 100}%`;
-  const gene = (g) => (g.startsWith("ENSG") ? `<span class="path__ensg">${g}</span>` : g);
+  const gene = (g) => (g.startsWith("ENSG") ? `<span class="path__ensg" title="Unnamed RPS14 pseudogene (no official symbol)">${g}</span>` : g);
 
   function pickSample(t) {
     if (t === "*") t = types[Math.floor(Math.random() * types.length)];

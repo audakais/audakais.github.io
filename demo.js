@@ -170,9 +170,6 @@
     v.innerHTML = `
       <p class="verdict__k">Prediction</p>
       <p class="verdict__pred">${s.pred}<span>${NAMES[s.pred]}</span></p>
-      <p class="verdict__truth ${ok ? "is-ok" : "is-err"}">
-        ${ok ? "Correct" : "Wrong"} · true type <b>${s.true}</b>
-      </p>
       <p class="verdict__k">Training tumours in this leaf · ${nLeaf}</p>
       <ul class="leaf">
         ${leaf.map(([c, n]) => `<li><span>${c}</span><span class="leaf__bar"><i style="width:${(n / nLeaf) * 100}%"></i></span><span>${n}</span></li>`).join("")}

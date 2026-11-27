@@ -15,6 +15,26 @@
 
   $("acc").textContent = D.meta.acc.toFixed(3);
 
+  // decision tree strip: cards rise in, numbers count up to their real value
+  document.documentElement.classList.add("js");
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+  if (!still) document.querySelectorAll(".dt dd").forEach((el, i) => {
+    const raw = el.textContent.trim();
+    if (!/^[\d.,]+$/.test(raw)) return;
+    const target = parseFloat(raw.replace(/,/g, "")), dec = (raw.split(".")[1] || "").length;
+    const fmt = (x) => (raw.includes(",") ? Math.round(x).toLocaleString("en-US") : x.toFixed(dec));
+    el.textContent = fmt(0);
+    setTimeout(() => {
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min((t - t0) / 1300, 1);
+        el.textContent = fmt(target * (1 - Math.pow(1 - k, 4)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 250 + i * 80);
+  });
+
   $("pick").innerHTML =
     types.map((t) => `<button type="button" data-t="${t}"><b>${t}</b><span>${NAMES[t]}</span></button>`).join("") +
     `<button type="button" data-t="*" class="pick--rand"><b>Random</b><span>any type</span></button>`;

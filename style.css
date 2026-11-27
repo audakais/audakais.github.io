@@ -149,14 +149,32 @@ h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 400; letter-spacing: -.02
 .contact__sub { margin-top: 18px; color: var(--muted); max-width: 46ch; font-weight: 300; font-size: 18px; }
 .contact__links { list-style: none; margin-top: 40px; border-top: 1px solid var(--line); }
 .contact__links a {
-  display: grid; grid-template-columns: 160px 1fr auto; align-items: center;
-  padding: 22px 0; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 48px 150px 1fr auto; gap: 20px; align-items: center;
+  padding: 20px 0; border-bottom: 1px solid var(--line);
   font-size: clamp(18px, 2vw, 22px); font-weight: 400; letter-spacing: -.01em;
   transition: padding .35s var(--ease);
 }
 .contact__links a .muted { font-size: 15px; font-weight: 300; }
 .contact__links a:hover { padding-left: 8px; }
 .contact__links a:hover span:last-child { color: var(--accent); }
+
+/* app-style brand tiles */
+.app {
+  position: relative; display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 13px; color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.12), 0 8px 18px -8px var(--glow, rgba(0,0,0,.4));
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.app::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%); pointer-events: none; }
+.app svg { width: 24px; height: 24px; fill: currentColor; position: relative; }
+.app--linkedin { background: linear-gradient(180deg, #2a86e8 0%, #0a66c2 100%); --glow: rgba(10,102,194,.55); }
+.app--linkedin svg { width: 22px; height: 22px; transform: translateY(-.5px); }
+.app--github { background: linear-gradient(180deg, #3a3f47 0%, #16181d 100%); --glow: rgba(22,24,29,.5); }
+.contact__links a:hover .app { transform: translateY(-2px) scale(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.18), 0 2px 4px rgba(0,0,0,.12), 0 14px 26px -10px var(--glow); }
+.btn svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
+.contact__links a:hover { padding-left: 0; }
+.contact__links a:hover > span:nth-child(2) { transform: translateX(4px); }
+.contact__links a > span:nth-child(2) { transition: transform .35s var(--ease); }
 
 /* --- footer ---------------------------------------------------------- */
 .foot {
@@ -256,7 +274,7 @@ h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 400; letter-spacing: -.02
   .tile { padding: 22px; }
   .tile__stats { gap: 18px; }
   .tile__title { font-size: 24px; }
-  .contact__links a { grid-template-columns: 1fr auto; }
+  .contact__links a { grid-template-columns: 44px 1fr auto; gap: 16px; }
   .contact__links a .muted { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

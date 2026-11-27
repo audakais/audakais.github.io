@@ -7,7 +7,7 @@
   <meta name="description" content="Auda Kais — machine learning and data.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,200..800&family=Jost:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,6 +16,7 @@
       <a class="nav__name" href="./">Auda Kais</a>
       <nav class="nav__links">
         <a href="#work">Work</a>
+        <a href="thesis.html">Thesis</a>
         <a href="#contact">Contact</a>
         <a class="btn btn--sm" id="nav-cta" target="_blank" rel="noopener">Get in touch</a>
       </nav>
@@ -24,21 +25,15 @@
 
   <main>
     <section class="hero wrap">
-      <div class="hero__text">
-        <p class="eyebrow fade" id="place"></p>
-        <h1 class="hero__title" id="headline"></h1>
-        <p class="hero__role fade" id="role"></p>
-        <div class="hero__cta fade">
-          <a class="btn" id="cta-primary" target="_blank" rel="noopener">Get in touch <span aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost" id="cta-github" target="_blank" rel="noopener">GitHub</a>
-        </div>
+      <h1 class="hero__title" id="headline"></h1>
+      <p class="hero__role fade" id="role"></p>
+      <div class="hero__cta fade">
+        <a class="btn" id="cta-primary" target="_blank" rel="noopener">Get in touch</a>
+        <a class="btn btn--ghost" id="cta-github" target="_blank" rel="noopener">GitHub</a>
       </div>
     </section>
 
-    <section class="work wrap" id="work">
-      <div class="section-head" data-reveal>
-        <h2>Selected work</h2>
-      </div>
+    <section class="work wrap" id="work" aria-label="Selected work">
       <div class="cards" id="projects"></div>
     </section>
 

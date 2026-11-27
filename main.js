@@ -7,85 +7,100 @@
 
   // --- hero ---------------------------------------------------------------
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  $("place").textContent = S.city;
 
-  // headline: words rise in one after another
+  // headline: words rise in one after another, the emphasised word in bold
   const h = $("headline");
   h.setAttribute("aria-label", S.headline);
   h.innerHTML = S.headline
     .split(" ")
-    .map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${esc(w)}</span></span>`)
+    .map((w, i) => {
+      const t = w.replace(/[.,]$/, "") === S.emphasis ? `<b>${esc(w)}</b>` : esc(w);
+      return `<span class="w" aria-hidden="true"><span style="--i:${i}">${t}</span></span>`;
+    })
     .join(" ");
-  $("role").textContent = S.role;
+  $("role").textContent = `${S.city.split(",")[0]} · ${S.role}`;
   $("cta-primary").href = S.links.linkedin;
   $("nav-cta").href = S.links.linkedin;
   $("cta-github").href = S.links.github;
   $("foot-year").textContent = `${S.city} · ${new Date().getFullYear()}`;
 
-  // --- hero matrix: real out-of-fold counts from the thesis (Fig. 4.30) -----
-  const M = window.MATRIX;
-  if (M && $("matrix")) {
-    const n = M.labels.length;
-    const read = $("matrix-read");
-    const idle = M.idle;
-    read.textContent = idle;
-    let cells = `<span></span>` + M.labels.map((l) => `<span class="mx-l mx-l--top">${l}</span>`).join("");
+  // --- work ---------------------------------------------------------------
+  // real out-of-fold confusion matrix of the thesis Random Forest (Fig. 4.30)
+  const M = window.MATRIX, W = window.WALK;
+  const matrix = () => {
+    let c = `<span></span>` + M.labels.map((l) => `<span class="mtx__h">${l}</span>`).join("");
     M.rows.forEach((row, i) => {
-      const total = row.reduce((a, b) => a + b, 0);
-      cells += `<span class="mx-l">${M.labels[i]}</span>`;
+      const tot = row.reduce((a, b) => a + b, 0);
+      c += `<span class="mtx__r">${M.labels[i]}</span>`;
       row.forEach((v, j) => {
-        const rate = v / total;
-        cells += `<span class="mx-c${i === j ? " mx-c--d" : ""}" style="--v:${(v ? Math.max(Math.sqrt(rate), 0.14) : 0).toFixed(3)};--d:${i + j}" data-i="${i}" data-j="${j}" data-v="${v}"></span>`;
+        const k = v / tot;
+        const a = i === j ? 0.6 + 0.4 * k : Math.min(0.55, 0.12 + Math.sqrt(k) * 1.6);
+        c += `<span class="mtx__c${v ? "" : " z"}" style="--a:${v ? a.toFixed(2) : 0};--d:${i + j}" data-i="${i}" data-j="${j}"></span>`;
       });
     });
-    const grid = $("matrix");
-    grid.style.setProperty("--n", n);
-    grid.innerHTML = cells;
-    grid.addEventListener("pointerover", (e) => {
-      const c = e.target.closest(".mx-c");
-      if (!c) return;
-      const t = M.labels[c.dataset.i], p = M.labels[c.dataset.j], v = Number(c.dataset.v).toLocaleString("en-US");
-      read.innerHTML = t === p
-        ? `<b>${t}</b> correctly classified · <b>${v}</b> samples`
-        : `True <b>${t}</b> → predicted <b>${p}</b> · <b>${v}</b> samples`;
-    });
-    grid.addEventListener("pointerleave", () => (read.textContent = idle));
-  }
+    return `<div class="stage"><div class="panel"><div class="mtx">${c}</div><p class="panel__cap">${esc(M.idle)}</p></div></div>`;
+  };
 
-  // --- work ---------------------------------------------------------------
+  // a real held-out sample walking the decision tree
+  const pct = (x) => `${Math.min(x / 12, 1) * 100}%`;
+  const walk = (href) => `
+    <article class="tile tile--deep" data-reveal data-walk>
+      <p class="label">Interactive</p>
+      <h3 class="tile__title">Classify a real<br>tumour sample.</h3>
+      <div class="walk">
+        <div class="walk__top"><span><b>${esc(W.id)}</b> · held out</span><span>${W.path.length} of ${W.splits} splits</span></div>
+        <ol>${W.path.map(([g, v, t]) => `
+          <li style="--v:${pct(v)};--th:${pct(t)}"><span class="walk__g">${esc(g)}</span><span class="walk__tr" aria-hidden="true"><i style="left:${pct(t)}"></i><em></em></span><span class="walk__d">${v > t ? "right" : "left"}</span></li>`).join("")}
+        </ol>
+        <div class="walk__leaf"><span>Leaf → <b>${esc(W.leaf)}</b></span>${W.correct ? `<span class="ok">✓ Correct</span>` : ""}</div>
+      </div>
+      <a class="go" href="${esc(href)}">Try the model <span aria-hidden="true">→</span></a>
+    </article>`;
+
   const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
   $("projects").innerHTML = P.map((p) => {
-    const media = p.image
-      ? `<div class="card__media"><img src="${esc(p.image)}" alt="" loading="lazy"></div>`
-      : "";
+    const local = p.demo && !/^https?:/.test(p.demo);
+    const vis = p.visual === "matrix" && M;
     const stats = (p.stats || [])
-      .map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`)
+      .map(([v, k]) => `<div><b class="num">${esc(v)}</b><span>${esc(k)}</span></div>`)
       .join("");
     const links = [
-      p.demo && /^https?:/.test(p.demo) && ext(p.demo, "Live"),
+      p.demo && !local && ext(p.demo, "Live"),
       p.paper && ext(p.paper, "Paper"),
       p.github && ext(p.github, "Code"),
     ].filter(Boolean).join("");
-    const title = p.page ? `<a class="card__link" href="${esc(p.page)}">${esc(p.title)}</a>` : esc(p.title);
-    return `
-      <article class="card${p.image ? " card--feature" : ""}" data-reveal>
-        ${media}
-        <div class="card__body">
-          <p class="card__meta">${p.label ? `<span class="tag">${esc(p.label)}</span>` : ""}<span>${esc(p.year)}</span></p>
-          <h3 class="card__title">${title}</h3>
-          ${p.description ? `<p class="card__desc">${esc(p.description)}</p>` : ""}
-          ${stats ? `<div class="card__stats">${stats}</div>` : ""}
-          <p class="card__stack">${p.stack.map(esc).join(" · ")}</p>
-          <div class="card__foot">
-            <span class="card__go">
-              ${p.demo && !/^https?:/.test(p.demo) ? `<a class="more" href="${esc(p.demo)}">Try the model <span aria-hidden="true">→</span></a>` : ""}
-              ${p.page ? `<a class="more more--quiet" href="${esc(p.page)}">Read case study</a>` : ""}
-            </span>
-            <span class="card__ext">${links}</span>
+    const title = p.page ? `<a href="${esc(p.page)}">${esc(p.title)}</a>` : esc(p.title);
+    const main = `
+      <article class="tile tile--light${vis ? " tile--split" : " tile--plain"}" data-reveal>
+        <div class="tile__txt">
+          <p class="label">${p.label ? `${esc(p.label)} · ` : ""}${esc(p.year)}</p>
+          <h3 class="tile__title">${title}</h3>
+          ${p.description ? `<p class="tile__desc">${esc(p.description)}</p>` : ""}
+          ${stats ? `<div class="tile__stats">${stats}</div>` : ""}
+          <div class="tile__foot">
+            ${p.page ? `<a class="go" href="${esc(p.page)}">Read case study</a>` : ""}
+            <span class="tile__ext">${links}</span>
           </div>
         </div>
+        ${vis ? matrix() : ""}
       </article>`;
+    return local && W ? `<div class="reel">${main}${walk(p.demo)}</div>` : main;
   }).join("");
+
+  // matrix: hover a cell to read it
+  document.querySelectorAll(".mtx").forEach((grid) => {
+    const cap = grid.nextElementSibling;
+    grid.addEventListener("pointerover", (e) => {
+      const c = e.target.closest(".mtx__c");
+      if (!c) return;
+      const i = +c.dataset.i, j = +c.dataset.j, v = M.rows[i][j];
+      const tot = M.rows[i].reduce((a, b) => a + b, 0).toLocaleString("en-US");
+      cap.innerHTML = i === j
+        ? `<b>${v.toLocaleString("en-US")} of ${tot}</b> ${M.labels[i]} correct`
+        : `<b>${v}</b> ${M.labels[i]} predicted as ${M.labels[j]}`;
+    });
+    grid.addEventListener("pointerleave", () => (cap.textContent = M.idle));
+  });
 
   // --- contact ------------------------------------------------------------
   const labels = { linkedin: "LinkedIn", github: "GitHub", email: "Email" };
@@ -120,6 +135,7 @@
   if (still) {
     document.documentElement.classList.add("ready");
     document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("in"));
+    document.querySelectorAll(".walk li, .walk__leaf").forEach((el) => el.classList.add("on"));
     return;
   }
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
@@ -128,7 +144,12 @@
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       e.target.classList.add("in");
-      e.target.querySelectorAll(".card__stats b").forEach(countUp);
+      e.target.querySelectorAll(".tile__stats b").forEach((b) => setTimeout(() => countUp(b), 200));
+      if (e.target.hasAttribute("data-walk")) {
+        const rows = e.target.querySelectorAll(".walk li");
+        rows.forEach((r, i) => setTimeout(() => r.classList.add("on"), 600 + i * 200));
+        setTimeout(() => e.target.querySelector(".walk__leaf").classList.add("on"), 800 + rows.length * 200);
+      }
       io.unobserve(e.target);
     });
   }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
